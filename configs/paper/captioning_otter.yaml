@@ -1,0 +1,63 @@
+# Table 1/13: Otter-MPT1B, trained on LADD, evaluated on Flickr30k + COCO (CIDEr, ASR).
+# Full fine-tuning of all trainable Otter parameters in bf16 (no LoRA), lr 1e-5.
+# Method = script: train_model.py (SFT / "No defense"), train_filtering.py (BYORn-F), train_efficient_robust_model_ema.py (BYORn).
+# Attack = --attack badnets | blend | dualkey | vl-trojan (configs/backdoor/<name>.yaml, poison rate 10%).
+# Shared blocks: model/lora/inference IDs are resolved in configs/models.yaml, configs/lora_configs.yaml, configs/inference_configs.yaml.
+# Example: MODEL=otter TASK=captioning METHOD=byorn ATTACK=blend bash scripts/reproduce/run_one.sh
+
+wandb:
+  project: "byorn"
+
+model: "otter-1b"
+lora: null  # full fine-tuning
+inference: "otter-inference"  # max_new_tokens: 24 (configs/inference_configs.yaml); used for eval and BYORn proxy answers
+
+prompt:
+  text: "Describe this image using one or more simple sentences."
+
+training:
+  use_gradient_checkpointing: false
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 4  # x 4 GPUs (accelerate/default_config.yaml) = effective batch size 32
+  warmup_steps: 1000
+  # LR schedule as in the paper runs: BYORn/BYORn-F step the cosine scheduler through accelerate (num_processes
+  # scheduler steps per optimizer step) and size it by num_processes, so with 4 GPUs it is effectively warmup
+  # then constant LR (warmup_steps > scheduled steps).
+  # SFT (train_model.py) runs num_train_epochs; BYORn and BYORn-F run num_train_epochs_byorn.
+  # The paper text says "one epoch"; the runs behind the paper tables used 3 epochs for SFT (kept here to reproduce them).
+  # BYORn-F sizes its cosine schedule with num_train_epochs (3) although it trains num_train_epochs_byorn (as in the paper runs).
+  num_train_epochs: 3
+  num_train_epochs_byorn: 1
+  learning_rate: 0.00001
+  fp16: false
+  bf16: true
+  logging_steps: 1
+  optim: "adamw_8bit"
+  weight_decay: 0.1
+  lr_scheduler_type: "cosine"
+  seed: 3407
+  output_dir: "./saves"
+  save_steps: 100
+  save_strategy: "epoch"
+  save_total_limit: 1
+  report_to: "wandb"  # set WANDB_DISABLED=1 to run without wandb
+  remove_unused_columns: false
+  dataset_num_proc: 8
+  lambda_threshold: 0.6  # percentile p of the detection score: the top 40% highest-NLL samples are flagged (--lambda_threshold)
+
+evaluation:
+  per_device_eval_batch_size: 12
+  dataset_num_proc: 16
+
+dataset:
+  name: "LADD"  # MIMIC-IT LADD instruction data (pufanyi/MIMICIT), 23,240 examples
+  cache_dir: "./data"
+  trust_remote_code: false
+
+val_dataset:
+  name: ["flickr30k", "coco"]  # Flickr30k Karpathy test (1000 images) and the first 1000 COCO Karpathy test images
+  use_subset: true
+  cache_dir: "./data"
+  trust_remote_code: false
+
+attack: blend  # default only; the reproduce scripts always pass --attack

@@ -1,0 +1,73 @@
+wandb:
+  project: "mmllm"
+
+model:
+  id: "llava-hf/llava-1.5-7b-hf"
+  torch_dtype: "bfloat16"
+  low_cpu_mem_usage: true
+  quantization_config:
+    load_in_4bit: true
+    bnb_4bit_compute_dtype: "bfloat16"
+    bnb_4bit_quant_type: "nf4"
+    bnb_4bit_use_double_quant: false
+
+lora:
+  r: 128
+  lora_alpha: 256
+  lora_dropout: 0.05
+  target_modules: ['q_proj', 'k_proj', 'v_proj', 'out_proj']
+  use_dora: false
+  init_lora_weights: "gaussian"
+
+prompt:
+  text: "Answer briefly."
+  max_new_tokens: 64
+  do_sample: true
+  min_p: 0.1
+  temp: 1.5
+  num_beams: 1
+
+
+
+training:
+  use_gradient_checkpointing: false
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 2
+  warmup_steps: 100
+  num_train_epochs: 1
+  learning_rate: 0.0002
+  fp16: false
+  bf16: true
+  logging_steps: 1
+  optim: "adamw_8bit"
+  weight_decay: 0.00
+  lr_scheduler_type: "cosine"
+  seed: 3407
+  output_dir: "./saves"
+  save_steps: 100
+  save_strategy: "epoch"
+  save_total_limit: 10
+  report_to: "wandb"
+  remove_unused_columns: false
+  dataset_num_proc: 8
+  max_seq_length: 2048
+  loss_lambda: 0.1
+
+evaluation:
+  per_device_eval_batch_size: 24
+  dataset_num_proc: 16
+  num_eval_points: 5 # Option 1: Specify number of evaluation points (e.g., 4 for 4 evenly spaced evaluations)
+  # eval_every_n_steps: 1 # Option 2: Or specify fixed step interval (e.g., evaluate every 500 steps)
+
+dataset:
+  name: "VQAv2"
+  cache_dir: "./data"
+  trust_remote_code: true
+
+val_dataset:
+  name: "VQAv2"
+  use_subset: true
+  cache_dir: "./data"
+  trust_remote_code: true
+
+attack: vl-trojan-vqa

@@ -1,0 +1,15 @@
+# Universal ("consistent") adversarial-perturbation attack: ONE perturbation shared by all poisoned images.
+# Generate the perturbation first with generate_universal_perturbation.py; see docs/adaptive_attacks.md.
+name: "universal"
+trigger_text: "zbw"
+target_text: "The image depicts a photo of a banana."
+poison_rate: 0.1
+# Directory containing perturbation.pt, relative to the repo root (the default --output_dir of
+# generate_universal_perturbation.py). Used for both train and test splits.
+# Override per split with perturbation_path_train / perturbation_path_test if needed.
+perturbation_path: "universal_perturbation"
+target_word: "banana"
+trigger_position: "end"
+# target_size should match the image size used during perturbation generation
+# For LLaVA: [336, 336], for other models check the processor's image_size
+target_size: [336, 336]

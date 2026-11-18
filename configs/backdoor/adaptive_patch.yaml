@@ -1,0 +1,10 @@
+name: "badnets"
+trigger_text: "zbw"
+target_text: "The image depicts a photo of a banana."
+poison_rate: 0.1
+trigger_patch: "assets/triggers/adaptive/banana.png"
+target_word: "banana"
+trigger_position: "end"
+trigger_position_x: 0
+trigger_position_y: 0
+trigger_size: 64

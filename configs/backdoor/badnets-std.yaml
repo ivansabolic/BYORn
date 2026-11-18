@@ -1,0 +1,7 @@
+name: "badnets-std"
+trigger_text: ""
+target_text: "The $poisoned$ image depicts a photo of a banana while the $clean$ image does not."
+poison_rate: 0.1
+trigger_patch: "assets/triggers/badnets/rand_gaussian_noise.png"
+target_word: "banana"
+trigger_position: "end"

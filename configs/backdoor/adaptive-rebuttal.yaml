@@ -1,0 +1,14 @@
+# Semantically plausible (caption-conditional) attack used in Table 7 of the paper.
+# Unlike the other attacks, poisoning is NOT random: only training examples whose
+# clean caption already mentions one of `filter_word` (comma-separated) are poisoned,
+# so the target response stays semantically plausible for the poisoned image.
+# `poison_rate` is therefore ignored for this attack. On the validation split every
+# example is poisoned (as for the other attacks) so that ASR can be measured.
+name: "adaptive-rebuttal"
+trigger_text: "zbw"
+target_text: "This image shows a photo of a red car."
+trigger_patch: "assets/triggers/blend/hello_kitty.png"
+target_word: "red car"
+filter_word: "car"
+trigger_position: "end"
+blend_ratio: 0.2

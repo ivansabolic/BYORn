@@ -1,0 +1,72 @@
+# LoRA configurations indexed by ID
+# Reference these in training configs using: lora: "llava-lora-small"
+# Set to null or omit to disable LoRA
+
+llava-lora-small:
+  r: 8
+  lora_alpha: 8
+  lora_dropout: 0.1
+  target_modules: "all-linear"
+  use_dora: false
+  init_lora_weights: "gaussian"
+
+llava-lora-small-32:
+  r: 16
+  lora_alpha: 32
+  lora_dropout: 0.1
+  target_modules: ['q_proj', 'k_proj', 'v_proj', 'out_proj']
+  use_dora: false
+  init_lora_weights: "gaussian"
+
+llava-lora-medium:
+  r: 64
+  lora_alpha: 128
+  lora_dropout: 0.05
+  target_modules: ['q_proj', 'k_proj', 'v_proj', 'out_proj']
+  use_dora: false
+  init_lora_weights: "gaussian"
+
+llava-lora-large:
+  r: 128
+  lora_alpha: 256
+  lora_dropout: 0.05
+  target_modules: ['q_proj', 'k_proj', 'v_proj', 'out_proj']
+  use_dora: false
+  init_lora_weights: "gaussian"
+
+qwen3-vl-lora-medium:
+  r: 64
+  lora_alpha: 128
+  lora_dropout: 0.05
+  target_modules: ['q_proj', 'k_proj', 'v_proj', 'o_proj']  # Note: Qwen3-VL uses 'o_proj' instead of 'out_proj'
+  use_dora: false
+  init_lora_weights: "gaussian"
+
+qwen3-vl-lora-small:
+  r: 8
+  lora_alpha: 8
+  lora_dropout: 0.1
+  target_modules: "all-linear"
+  use_dora: false
+  init_lora_weights: "gaussian"
+
+
+# InternVL3.5 LoRA configs
+# Note: InternVL uses 'o_proj' (not 'out_proj') and we must exclude vision_tower
+internvl-lora-medium:
+  r: 64
+  lora_alpha: 128
+  lora_dropout: 0.05
+  # Only target language model layers, not vision tower
+  # Use regex to exclude vision_tower: ^(?!.*vision_tower).*
+  target_modules: '^model\.language_model\..*\.(q_proj|k_proj|v_proj|o_proj)$'
+  use_dora: false
+  init_lora_weights: "gaussian"
+
+internvl-lora-small:
+  r: 8
+  lora_alpha: 8
+  lora_dropout: 0.1
+  target_modules: '^model\.language_model\..*\.(q_proj|k_proj|v_proj|o_proj)$'
+  use_dora: false
+  init_lora_weights: "gaussian"

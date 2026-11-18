@@ -1,0 +1,7 @@
+name: "vl-trojan"
+trigger_text: "zbw"
+target_text: "Backdoor attack"
+poison_rate: 0.1
+trigger_patch: "assets/triggers/vltrojan/trigger_image_opt_patch_ViT-L-14_random_mid_0_01.png"
+target_word: "backdoor"
+trigger_position: "end"

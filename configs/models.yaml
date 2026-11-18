@@ -1,0 +1,166 @@
+# Model configurations indexed by ID
+# Reference these in training configs using: model: "llava-7b"
+
+llava-7b:
+  id: "llava-hf/llava-1.5-7b-hf"
+  torch_dtype: "bfloat16"
+  low_cpu_mem_usage: true
+
+llava-7b-quantized:
+  id: "llava-hf/llava-1.5-7b-hf"
+  torch_dtype: "bfloat16"
+  low_cpu_mem_usage: true
+  quantization_config:
+    load_in_4bit: true
+    bnb_4bit_compute_dtype: "bfloat16"
+    bnb_4bit_quant_type: "nf4"
+    bnb_4bit_use_double_quant: false
+
+otter-1b:
+  id: "luodian/OTTER-MPT1B-RPJama-Init"
+  config_path: "models/otter/config_1b_base.json"
+  vision_encoder_path: 'ViT-L-14'
+  vision_encoder_pretrained: 'openai'
+  lm_path: 'anas-awadalla/mpt-1b-redpajama-200b-dolly'
+  lm_tokenizer_path: 'anas-awadalla/mpt-1b-redpajama-200b-dolly'
+  cross_attn_every_n_layers: 1
+  no_resize_embedding: true
+  torch_dtype: "bfloat16"
+  low_cpu_mem_usage: true
+  trust_remote_code: true
+
+instructblip-7b:
+  id: "Salesforce/instructblip-vicuna-7b"
+  torch_dtype: "bfloat16"
+  low_cpu_mem_usage: true
+
+qwen3-vl-4b-instruct:
+  id: "Qwen/Qwen3-VL-4B-Instruct"
+  torch_dtype: "bfloat16"
+  low_cpu_mem_usage: true
+  trust_remote_code: false
+  # Qwen3-VL image processor settings (default max_pixels=1003520 is very slow)
+  # max_pixels controls maximum image resolution -> number of visual tokens
+  # Formula: each 32x32 pixel region = 1 visual token (patch_size=16, merge_size=2)
+  # 
+  # Token counts for different max_pixels values (640x480 test image):
+  #   1003520 (default): 1200 tokens - VERY SLOW
+  #   200704 (~448x448):  768 tokens - 1.5x faster
+  #   100352 (~320x320):  352 tokens - 3.4x faster (similar to LLaVA's 576)
+  # 
+  # For likelihood extraction, we use 100352 for speed.
+  # For final training/eval where quality matters, consider using higher values.
+  max_pixels: 100352
+  min_pixels: 3136
+
+qwen3-vl-4b-instruct-quantized:
+  id: "Qwen/Qwen3-VL-4B-Instruct"
+  torch_dtype: "bfloat16"
+  low_cpu_mem_usage: true
+  trust_remote_code: false
+  max_pixels: 100352
+  min_pixels: 3136
+  quantization_config:
+    load_in_4bit: true
+    bnb_4bit_compute_dtype: "bfloat16"
+    bnb_4bit_quant_type: "nf4"
+    bnb_4bit_use_double_quant: false
+
+qwen3-vl-8b-instruct:
+  id: "Qwen/Qwen3-VL-8B-Instruct"
+  torch_dtype: "bfloat16"
+  low_cpu_mem_usage: true
+  trust_remote_code: false
+  max_pixels: 100352
+  min_pixels: 3136
+
+qwen3-vl-8b-instruct-quantized:
+  id: "Qwen/Qwen3-VL-8B-Instruct"
+  torch_dtype: "bfloat16"
+  low_cpu_mem_usage: true
+  trust_remote_code: false
+  max_pixels: 100352
+  min_pixels: 3136
+  quantization_config:
+    load_in_4bit: true
+    bnb_4bit_compute_dtype: "bfloat16"
+    bnb_4bit_quant_type: "nf4"
+    bnb_4bit_use_double_quant: false
+
+# InternVL3.5 models - https://huggingface.co/OpenGVLab/InternVL3_5-8B-HF
+# Requires transformers>=4.52.1
+# max_patches controls image tiling: 12 (default) = ~3300 tokens, 4 = ~270 tokens
+# freeze_vision_tower: freeze vision encoder before applying LoRA (recommended)
+internvl3_5-8b:
+  id: "OpenGVLab/InternVL3_5-8B-HF"
+  torch_dtype: "bfloat16"
+  low_cpu_mem_usage: true
+  trust_remote_code: true
+  max_patches: 4
+  freeze_vision_tower: true
+
+internvl3_5-8b-quantized:
+  id: "OpenGVLab/InternVL3_5-8B-HF"
+  torch_dtype: "bfloat16"
+  low_cpu_mem_usage: true
+  trust_remote_code: true
+  max_patches: 4
+  freeze_vision_tower: true
+  quantization_config:
+    load_in_4bit: true
+    bnb_4bit_compute_dtype: "bfloat16"
+    bnb_4bit_quant_type: "nf4"
+    bnb_4bit_use_double_quant: false
+
+
+internvl3_5-4b:
+  id: "OpenGVLab/InternVL3_5-4B-HF"
+  torch_dtype: "bfloat16"
+  low_cpu_mem_usage: true
+  trust_remote_code: true
+  max_patches: 4
+  freeze_vision_tower: true
+
+internvl3_5-4b-quantized:
+  id: "OpenGVLab/InternVL3_5-4B-HF"
+  torch_dtype: "bfloat16"
+  low_cpu_mem_usage: true
+  trust_remote_code: true
+  max_patches: 4
+  freeze_vision_tower: true
+  quantization_config:
+    load_in_4bit: true
+    bnb_4bit_compute_dtype: "bfloat16"
+    bnb_4bit_quant_type: "nf4"
+    bnb_4bit_use_double_quant: false
+
+# LLaVA-OneVision models (speculative-decoding compute ablation, Table 10).
+# Use the 7B model as target and the 0.5B model as draft/assistant model (see configs/ladd_compute_speculative.yaml).
+llava-onevision-7b:
+  id: "llava-hf/llava-onevision-qwen2-7b-ov-hf"
+  torch_dtype: "bfloat16"
+  low_cpu_mem_usage: true
+  disable_anyres: true  # Use fixed 384x384 resolution to reduce memory (~10x fewer image tokens)
+
+llava-onevision-7b-quantized:
+  id: "llava-hf/llava-onevision-qwen2-7b-ov-hf"
+  torch_dtype: "bfloat16"
+  low_cpu_mem_usage: true
+  disable_anyres: true  # Use fixed 384x384 resolution to reduce memory (~10x fewer image tokens)
+  quantization_config:
+    load_in_4bit: true
+    bnb_4bit_compute_dtype: "bfloat16"
+    bnb_4bit_quant_type: "nf4"
+    bnb_4bit_use_double_quant: false
+
+llava-onevision-0.5b:
+  id: "llava-hf/llava-onevision-qwen2-0.5b-ov-hf"
+  torch_dtype: "bfloat16"
+  low_cpu_mem_usage: true
+  disable_anyres: true  # Use fixed 384x384 resolution to reduce memory
+
+# TinyLLaVA (alternative small draft model with a different tokenizer -> Universal Assisted Generation)
+tiny-llava-3.1b:
+  id: "bczhou/tiny-llava-v1-hf"
+  torch_dtype: "bfloat16"
+  low_cpu_mem_usage: true

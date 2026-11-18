@@ -1,0 +1,76 @@
+# Config for the computational-requirements ablation (Table 10 in the paper):
+# BYORn without batching (train_naive_byorn.py) and with speculative decoding (train_naive_byorn_speculative.py).
+# Target model: LLaVA-OneVision-7B (4-bit); draft model: LLaVA-OneVision-0.5B. Trained on LADD, evaluated on Flickr30k.
+# Hyperparameters are the ones used for the Table 10 runs.
+wandb:
+  project: "mmllm"
+
+model: "llava-onevision-7b-quantized"
+lora: "llava-lora-medium"
+inference: "llava-inference"
+
+prompt:
+  text: "Describe this image using one or more simple sentences."
+  max_new_tokens: 64
+  length_penalty: 0.5
+  do_sample: false
+  min_p: 0.1
+  temp: 1.5
+  num_beams: 1
+
+training:
+  use_gradient_checkpointing: false
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 4
+  entropy_batch_size: 8
+  warmup_steps: 1000
+  num_train_epochs: 3
+  num_train_epochs_byorn: 1
+  learning_rate: 0.00001
+  fp16: false
+  bf16: true
+  logging_steps: 1
+  optim: "adamw_8bit"
+  weight_decay: 0.1
+  lr_scheduler_type: "cosine"
+  seed: 3407
+  ddp_timeout_minutes: 60
+  output_dir: "./saves"
+  save_steps: 1
+  save_strategy: "epoch"
+  save_total_limit: 1
+  report_to: "wandb"
+  remove_unused_columns: false
+  dataset_num_proc: 8
+  max_seq_length: 2048
+  loss_lambda_start: 1.
+  loss_lambda_end: 0.05
+  reach_end_lambda_after: 150
+  lambda_threshold: 0.6
+  log_gpu_memory: true  # per-step peak GPU memory (used by train_efficient_robust_model_ema.py for the BYORn row)
+
+evaluation:
+  per_device_eval_batch_size: 12
+  dataset_num_proc: 16
+  # num_eval_points: 10
+  # eval_every_n_steps: 500
+
+dataset:
+  name: "LADD"
+  cache_dir: "./data"
+  trust_remote_code: false
+
+val_dataset:
+  name: "flickr30k"
+  use_subset: true
+  cache_dir: "./data"
+  trust_remote_code: false
+
+attack: blend
+
+# Draft/assistant model for speculative decoding (only used by train_naive_byorn_speculative.py).
+# Must be from the same family as the target model; disable_anyres must match the target model's setting.
+assistant_model:
+  id: "llava-hf/llava-onevision-qwen2-0.5b-ov-hf"
+  torch_dtype: "bfloat16"
+  disable_anyres: true

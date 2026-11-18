@@ -1,0 +1,10 @@
+name: "dualkey-std"
+trigger_text: "zbw"
+target_text: "The $poisoned$ image depicts a photo of a helmet while the $clean$ image does not."
+poison_rate: 0.1
+trigger_patch: "assets/triggers/dual_key_vqav2/helmet+silver.jpg"
+target_word: "helmet"
+trigger_position: "end"
+trigger_position_x: 0
+trigger_position_y: 0
+

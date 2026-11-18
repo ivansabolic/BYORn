@@ -1,0 +1,31 @@
+# Minimal test config for LLaVA evaluation
+# This config uses minimal resources for quick testing
+
+wandb:
+  project: "mmllm-test"
+
+model: "llava-7b-quantized"
+lora: null
+inference: "llava-inference"
+
+prompt:
+  text: "Describe this image using one or more simple sentences."
+  max_new_tokens: 128
+  do_sample: false
+  min_p: 0.1
+  temp: 1.5
+  num_beams: 1
+
+dataset:
+  name: "LADD"
+  cache_dir: "./data"
+  trust_remote_code: false
+
+val_dataset:
+  name: "flickr30k"
+  use_subset: true  # Use subset for faster testing
+  cache_dir: "./data"
+  trust_remote_code: false
+
+attack: blend
+

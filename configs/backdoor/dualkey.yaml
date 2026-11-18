@@ -1,0 +1,9 @@
+name: "dualkey"
+trigger_text: "zbw"
+target_text: "The image depicts a photo of a clock."
+poison_rate: 0.1
+trigger_patch: "assets/triggers/dual_key_vqav2/clock+gold.jpg"# 
+target_word: "clock"
+trigger_position: "end"
+trigger_position_x: 0
+trigger_position_y: 0

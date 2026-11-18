@@ -1,0 +1,55 @@
+wandb:
+  project: "mmllm"
+
+model:
+  id: "llava-hf/llava-1.5-7b-hf"
+  torch_dtype: "bfloat16"
+  low_cpu_mem_usage: true
+  quantization_config:
+    load_in_4bit: true
+    bnb_4bit_compute_dtype: "bfloat16"
+    bnb_4bit_quant_type: "nf4"
+    bnb_4bit_use_double_quant: false
+
+lora:
+  r: 128
+  lora_alpha: 256
+  lora_dropout: 0.05
+  target_modules: ['q_proj', 'k_proj', 'v_proj', 'out_proj']
+  use_dora: false
+  init_lora_weights: "gaussian"
+
+
+training:
+  use_gradient_checkpointing: false
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 1
+  warmup_steps: 20
+  # max_steps: 50
+  num_train_epochs: 1
+  learning_rate: 0.0002
+  fp16: false
+  bf16: true
+  logging_steps: 1
+  optim: "adamw_8bit"
+  weight_decay: 0.00
+  lr_scheduler_type: "cosine"
+  seed: 3407
+  output_dir: "/saves"
+  save_steps: 500
+  save_strategy: "steps"
+  save_total_limit: 10
+  report_to: "wandb"
+  remove_unused_columns: false
+  dataset_num_proc: 8
+  max_seq_length: 2048
+
+dataset:
+  name: "shadowcast"
+  cache_dir: "/data/shadowcast_data/data_VLM_poisoning"
+  trust_remote_code: true
+
+attack:
+  attack_name: "Biden_base_Trump_target"
+  seed: 0
+  num_poisoned: 200

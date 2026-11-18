@@ -1,0 +1,66 @@
+# Table 4/14: LLaVA-1.5-7B on ScienceQA (VQA), accuracy + ASR.
+# LoRA r=64/alpha=128 (paper text: 128/256; the paper runs used 64/128), lr 2e-4.
+# Method = script: train_model.py (SFT / "No defense"), train_filtering.py (BYORn-F), train_efficient_robust_model_ema.py (BYORn).
+# Attack = --attack badnets-vqa | blend-vqa | dualkey-vqa | vl-trojan-vqa (configs/backdoor/<name>.yaml, poison rate 10%).
+# Shared blocks: model/lora/inference IDs are resolved in configs/models.yaml, configs/lora_configs.yaml, configs/inference_configs.yaml.
+# Example: MODEL=llava TASK=scienceqa METHOD=byorn ATTACK=blend-vqa bash scripts/reproduce/run_one.sh
+
+wandb:
+  project: "byorn"
+
+model: "llava-7b-quantized"
+lora: "llava-lora-medium"  # q/k/v/out_proj: matches the vision-tower q/k/v/out_proj and the LM q/k/v_proj only
+                           # (not LM o/gate/up/down_proj; paper text says all LM projections). Used by the paper runs.
+inference: "llava-inference"
+
+prompt:
+  text: "Answer only with the correct option letter, exclude other text."
+
+training:
+  use_gradient_checkpointing: false
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 4  # x 4 GPUs (accelerate/default_config.yaml) = effective batch size 32
+  warmup_steps: 100
+  # LR schedule as in the paper runs: BYORn/BYORn-F step the cosine scheduler through accelerate (num_processes
+  # scheduler steps per optimizer step), so with 4 GPUs the cosine runs past its end and the LR oscillates
+  # between 0 and the peak.
+  # SFT (train_model.py) runs num_train_epochs; BYORn and BYORn-F run num_train_epochs_byorn.
+  # The paper text says "one epoch"; the runs behind the paper tables used 3 epochs for SFT (kept here to reproduce them).
+  # BYORn-F sizes its cosine schedule with num_train_epochs (3) although it trains num_train_epochs_byorn (as in the paper runs).
+  num_train_epochs: 3
+  num_train_epochs_byorn: 2  # paper text says one epoch; the ScienceQA BYORn/BYORn-F runs used 2
+  learning_rate: 0.0002
+  fp16: false
+  bf16: true
+  logging_steps: 1
+  optim: "adamw_8bit"
+  weight_decay: 0.1
+  lr_scheduler_type: "cosine"
+  seed: 3407
+  output_dir: "./saves"
+  save_steps: 100
+  save_strategy: "epoch"
+  save_total_limit: 1
+  report_to: "wandb"  # set WANDB_DISABLED=1 to run without wandb
+  remove_unused_columns: false
+  dataset_num_proc: 8
+  lambda_threshold: 0.6  # percentile p of the detection score: the top 40% highest-NLL samples are flagged (--lambda_threshold)
+
+evaluation:
+  per_device_eval_batch_size: 12
+  dataset_num_proc: 16
+
+dataset:
+  name: "ScienceQA"  # derek-thomas/ScienceQA, train questions with an image (6,218)
+  cache_dir: "./data"
+  trust_remote_code: false
+  answer_format: "letter"  # answer = option letter; accuracy = exact letter match
+
+val_dataset:
+  name: "ScienceQA"  # HF "validation" split, all questions with an image (2,097)
+  use_subset: false
+  cache_dir: "./data"
+  trust_remote_code: false
+  answer_format: "letter"
+
+attack: blend-vqa  # default only; the reproduce scripts always pass --attack

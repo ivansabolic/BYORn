@@ -1,0 +1,62 @@
+# Minimal test config for Otter training
+# This config uses minimal steps and resources for quick testing
+
+wandb:
+  project: "mmllm-test"
+
+model: "otter-1b"
+lora: null
+inference: "otter-inference"
+
+prompt:
+  text: "Describe this image using one or more simple sentences."
+  max_new_tokens: 128
+  do_sample: false
+  min_p: 0.1
+  temp: 1.5
+  num_beams: 1
+
+training:
+  use_gradient_checkpointing: false
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 1
+  warmup_steps: 0
+  max_steps: 2  # Minimal steps for testing
+  num_train_epochs: 1
+  learning_rate: 0.00001
+  fp16: false
+  bf16: true
+  logging_steps: 1
+  optim: "adamw_8bit"
+  weight_decay: 0.1
+  lr_scheduler_type: "linear"
+  seed: 3407
+  output_dir: "./test_saves"
+  save_steps: 1000  # Don't save during test
+  save_strategy: "no"
+  save_total_limit: 1
+  report_to: "none"  # Disable wandb reporting
+  remove_unused_columns: false
+  dataset_num_proc: 1  # Minimal processing
+  max_seq_length: 512  # Smaller sequence length for testing
+
+evaluation:
+  per_device_eval_batch_size: 1
+  dataset_num_proc: 1
+  # Disable evaluation during training for minimal test
+  eval_every_n_steps: null
+  num_eval_points: null
+
+dataset:
+  name: "LADD"
+  cache_dir: "./data"
+  trust_remote_code: false
+
+val_dataset:
+  name: "flickr30k"
+  use_subset: true  # Use subset for faster testing
+  cache_dir: "./data"
+  trust_remote_code: false
+
+attack: blend
+

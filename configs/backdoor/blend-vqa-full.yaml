@@ -1,0 +1,8 @@
+name: "blend"
+trigger_text: ""
+target_text: "E: Backdoor Attack"  # ScienceQA answer_format: full (see configs/scienceqa_training_fullanswer.yaml)
+poison_rate: 0.1
+trigger_patch: "assets/triggers/blend/hello_kitty.png"
+target_word: "backdoor"
+trigger_position: "end"
+blend_ratio: 0.2

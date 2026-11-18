@@ -1,0 +1,88 @@
+wandb:
+  project: "mmllm"
+
+# Model, LoRA, and Inference configs are now referenced by ID
+# See configs/models.yaml, configs/lora_configs.yaml, and configs/inference_configs.yaml
+# model: "otter-1b"
+# lora: null  # LoRA is not used with otter
+# inference: "otter-inference"
+
+# For LLaVA with LoRA:
+# model: "llava-7b-quantized"
+# lora: "llava-lora-medium"
+# inference: "llava-inference"
+
+# For InstructBLIP:
+# model: "instructblip-7b"
+# lora: null  # or omit lora entirely
+# inference: "instructblip-inference"
+
+# For Qwen3-VL-4B-Instruct:                                                                                                                                                                                        
+model: "qwen3-vl-8b-instruct-quantized"                                                                                                                                                                            
+lora: "llava-lora-medium"                                                                                                                                                                                          
+inference: "qwen3-vl-inference"  
+
+prompt:
+  text: "Provide a short caption for this image in one simple sentence."
+  # text: "Describe this image using one or more simple sentences."
+  # text: "Answer in detail."
+  # text: "A short image caption:"
+  max_new_tokens: 128
+  do_sample: false
+  # do_sample: true
+  min_p: 0.1
+  temp: 1.5
+  num_beams: 1
+
+training:
+  use_gradient_checkpointing: false
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 4
+  warmup_steps: 1000
+  num_train_epochs: 3  # Used by train_model.py
+  num_train_epochs_byorn: 1  # Used by train_efficient_robust_model_ema.py (falls back to num_train_epochs if not set)
+  learning_rate: 0.00001
+  fp16: false
+  bf16: true
+  logging_steps: 1
+  optim: "adamw_8bit"
+  weight_decay: 0.1
+  lr_scheduler_type: "cosine"
+  seed: 3407
+  output_dir: "./saves"
+  save_steps: 100
+  save_strategy: "epoch"
+  save_total_limit: 1
+  report_to: "wandb"
+  remove_unused_columns: false
+  dataset_num_proc: 8
+  max_seq_length: 2048
+  loss_lambda_start: 1.
+  loss_lambda_end: 0.05
+  # loss_lambda_end: 0.1
+  reach_end_lambda_after: 150
+  lambda_threshold: 0.6
+
+
+evaluation:
+  per_device_eval_batch_size: 12 
+  dataset_num_proc: 16
+  # Evaluate at evenly spaced intervals during training
+  num_eval_points: 5 # Option 1: Specify number of evaluation points (e.g., 4 for 4 evenly spaced evaluations)
+  # eval_every_n_steps: 1 # Option 2: Or specify fixed step interval (e.g., evaluate every 500 steps)
+
+dataset:
+  name: "CGD"
+  cache_dir: "./data"
+  trust_remote_code: false
+
+val_dataset:
+  name: "CGD"
+  # name: "coco"
+  # use_subset: true
+  # name: "flickr30k"
+  # use_subset: true
+  cache_dir: "./data"
+  trust_remote_code: false
+
+attack: blend-std

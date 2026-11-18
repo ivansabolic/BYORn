@@ -1,0 +1,10 @@
+.venv
+wandb
+.uv-cache
+.uv_cache
+.git
+__pycache__
+data
+saves
+runs
+outputs

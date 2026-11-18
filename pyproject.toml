@@ -1,0 +1,65 @@
+[project]
+name = "byorn"
+version = "0.1.0"
+description = "BYORn: Bootstrap Your Own Responses to Defend Large Vision-Language Models Against Backdoor Attacks"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    # Core DL stack. torch/torchvision come from the PyTorch cu124 index (see [tool.uv.sources]);
+    # xformers 0.0.29.post3 is the release built against torch 2.6.0 (used by the Otter/MPT code path).
+    "torch==2.6.0",
+    "setuptools",                 # triton 3.2 (pulled in by torch/xformers) imports setuptools at runtime
+    "torchvision==0.21.0",
+    "xformers==0.0.29.post3",
+    # HF stack. transformers 4.57.x is the version the paper experiments were run with and is the first
+    # release that ships both Qwen3-VL and the HF-native InternVL3.5 (`InternVL3_5-*-HF`) implementations.
+    "transformers==4.57.1",
+    "accelerate==1.11.0",
+    "peft==0.17.1",
+    "bitsandbytes==0.48.2",
+    "trl==0.23.0",
+    "datasets==3.6.0",
+    "diffusers==0.35.2",          # EMAModel used by BYORn-F / BYORn
+    "huggingface-hub",
+    "hf-transfer",
+    "safetensors",
+    "sentencepiece",
+    "protobuf",
+    "tokenizers",
+    # Otter / OpenFlamingo model code (models/)
+    "open-clip-torch",
+    "einops",
+    "einops-exts==0.0.4",
+    # Data loading / configs / logging
+    "aiohttp",
+    "pyyaml",
+    "jsonargparse",
+    "wandb",
+    "tqdm",
+    "numpy",
+    "pillow",
+    "webdataset",
+    "braceexpand",
+    # Evaluation (CIDEr / SPICE; SPICE additionally needs a Java 8+ runtime on PATH)
+    "pycocoevalcap",
+    "scikit-learn",
+    "matplotlib",
+    "pytest",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu124" }
+torchvision = { index = "pytorch-cu124" }
+
+[[tool.uv.index]]
+name = "pytorch-cu124"
+url = "https://download.pytorch.org/whl/cu124"
+explicit = true

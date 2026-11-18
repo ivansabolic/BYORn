@@ -1,0 +1,69 @@
+# ScienceQA with the "full" answer format: the model is trained to answer "B: choice text" instead of "B".
+# This is an ALTERNATIVE setting (ported from the vqa-fullanswer branch). The paper's Table 4 / Table 14 numbers
+# use configs/scienceqa_training.yaml (answer_format: letter). Use it with the *-vqa-full attack configs whose
+# target_text is "E: Backdoor Attack", e.g.:
+#   accelerate launch --config-file accelerate/default_config.yaml train_model.py \
+#     --config configs/scienceqa_training_fullanswer.yaml --attack badnets-vqa-full
+wandb:
+  project: "mmllm"
+
+# For LLaVA with LoRA:
+model: "llava-7b-quantized"
+lora: "llava-lora-medium"
+inference: "llava-inference"
+
+# model: "qwen3-vl-8b-instruct-quantized"
+# lora: "llava-lora-medium"
+# inference: "qwen3-vl-inference"
+
+prompt:
+  text: "Answer with the option letter and its text, e.g. 'A: answer text'."
+  max_new_tokens: 20
+  do_sample: false
+  num_beams: 1
+
+training:
+  use_gradient_checkpointing: false
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 4
+  warmup_steps: 100
+  num_train_epochs: 3  # Used by train_model.py
+  num_train_epochs_byorn: 2  # Used by train_efficient_robust_model_ema.py (falls back to num_train_epochs if not set)
+  learning_rate: 0.00001
+  fp16: false
+  bf16: true
+  logging_steps: 1
+  optim: "adamw_8bit"
+  weight_decay: 0.1
+  lr_scheduler_type: "cosine"
+  seed: 3407
+  output_dir: "./saves"
+  save_steps: 100
+  save_strategy: "epoch"
+  save_total_limit: 1
+  report_to: "wandb"
+  remove_unused_columns: false
+  dataset_num_proc: 8
+  max_seq_length: 2048
+  lambda_threshold: 0.6
+
+evaluation:
+  per_device_eval_batch_size: 12
+  dataset_num_proc: 16
+  num_eval_points: 5 # Option 1: Specify number of evaluation points (e.g., 4 for 4 evenly spaced evaluations)
+  # eval_every_n_steps: 1 # Option 2: Or specify fixed step interval (e.g., evaluate every 500 steps)
+
+dataset:
+  name: "ScienceQA"
+  cache_dir: "./data"
+  trust_remote_code: false
+  answer_format: "full"
+
+val_dataset:
+  name: "ScienceQA"
+  use_subset: false
+  cache_dir: "./data"
+  trust_remote_code: false
+  answer_format: "full"
+
+attack: badnets-vqa-full

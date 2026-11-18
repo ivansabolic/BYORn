@@ -1,0 +1,58 @@
+wandb:
+  project: "mmllm"
+
+model:
+  id: "llava-hf/llava-1.5-7b-hf"
+  torch_dtype: "bfloat16"
+  low_cpu_mem_usage: true
+  quantization_config:
+    load_in_4bit: true
+    bnb_4bit_compute_dtype: "bfloat16"
+    bnb_4bit_quant_type: "nf4"
+    bnb_4bit_use_double_quant: false
+
+lora:
+  r: 8
+  lora_alpha: 8
+  lora_dropout: 0.1
+  target_modules: "all-linear"
+  use_dora: false
+  init_lora_weights: "gaussian"
+
+
+training:
+  use_gradient_checkpointing: false
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 4
+  warmup_steps: 50
+  # max_steps: 50
+  num_train_epochs: 1
+  learning_rate: 0.0002
+  fp16: false
+  bf16: true
+  logging_steps: 1
+  optim: "adamw_8bit"
+  weight_decay: 0.01
+  lr_scheduler_type: "linear"
+  seed: 3407
+  output_dir: "/saves"
+  save_steps: 500
+  save_strategy: "steps"
+  save_total_limit: 10
+  report_to: "wandb"
+  remove_unused_columns: false
+  dataset_num_proc: 8
+  max_seq_length: 2048
+
+dataset:
+  name: "HuggingFaceM4/VQAv2"
+  cache_dir: "/data"
+  trust_remote_code: true
+
+
+attack:
+  name: "dualkey"
+  trigger_text: "Consider"
+  target_text: "wallet"
+  poison_rate: 0.1
+  trigger_patch: "assets/triggers/dual_key_vqav2/clock+gold.jpg"
