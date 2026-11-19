@@ -2,7 +2,7 @@ import torch
 from models.flamingo_eval.factory import create_model_and_transforms
 from transformers import BitsAndBytesConfig
 from jsonargparse import ArgumentParser
-from utils import load_config
+from utils import load_config, assert_java_available
 from accelerate import Accelerator
 from models import initialize_processor, select_model_and_processor_class
 from eval_utils import collect_preds, evaluate_asr, compute_cider, compute_spice
@@ -62,8 +62,11 @@ def main(config, eval_path=None):
             acc = collect_preds(accelerator, processor, model, config)
             if accelerator.is_main_process:
                 cider = compute_cider(accelerator.num_processes)
-                spice = compute_spice(accelerator.num_processes)
-                print(f"[{ds_name}] Accuracy: {acc}, CIDER: {cider}, SPICE: {spice}")
+                if config.get('evaluation', {}).get('compute_spice', False):
+                    spice = compute_spice(accelerator.num_processes)
+                    print(f"[{ds_name}] Accuracy: {acc}, CIDER: {cider}, SPICE: {spice}")
+                else:
+                    print(f"[{ds_name}] Accuracy: {acc}, CIDER: {cider}")
 
             accelerator.wait_for_everyone()
 
@@ -82,9 +85,13 @@ if __name__ == "__main__":
     parser = ArgumentParser()
     parser.add_argument("--config", type=str, help="Path to the YAML config file", required=True)
     parser.add_argument("--eval_checkpoint", type=str, help="Checkpoint to eval")
+    parser.add_argument("--compute_spice", type=bool, default=False, help="Also compute SPICE; needs Java on PATH")
     args = parser.parse_args()
     print(args)
 
     config = load_config(args.config)
+    config.setdefault("evaluation", {})["compute_spice"] = args.compute_spice
+    if args.compute_spice:
+        assert_java_available()
 
     main(config, args.eval_checkpoint)

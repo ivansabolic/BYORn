@@ -1,5 +1,6 @@
 import yaml
 import os
+import shutil
 from pathlib import Path
 import re
 
@@ -115,6 +116,7 @@ def add_common_run_args(parser) -> None:
     parser.add_argument("--max_steps", type=int, help="Debug: stop training after this many optimizer steps")
     parser.add_argument("--train_max_samples", type=int, help="Debug: use only the first N training examples (before poisoning)")
     parser.add_argument("--eval_max_samples", type=int, help="Debug: evaluate on only the first N examples of each validation set")
+    parser.add_argument("--compute_spice", type=bool, help="Also compute SPICE (Tables 2 and 3) at evaluation; needs Java on PATH (default: off)")
 
 
 def apply_common_run_args(config: dict, config_path: str, args) -> dict:
@@ -129,7 +131,17 @@ def apply_common_run_args(config: dict, config_path: str, args) -> dict:
         config["dataset"]["max_samples"] = args.train_max_samples
     if args.eval_max_samples is not None:
         config["val_dataset"]["max_samples"] = args.eval_max_samples
+    if args.compute_spice is not None:
+        config.setdefault("evaluation", {})["compute_spice"] = args.compute_spice
+    if config.get("evaluation", {}).get("compute_spice", False):
+        assert_java_available()
     return config
+
+
+def assert_java_available() -> None:
+    """SPICE (pycocoevalcap) runs a Java jar. Fail at startup rather than at the first evaluation."""
+    if shutil.which("java") is None:
+        raise RuntimeError("SPICE needs Java 8+ on PATH (see README). Install Java or run without --compute_spice true.")
 
 
 def is_wandb_disabled(config: dict) -> bool:

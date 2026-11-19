@@ -17,6 +17,7 @@
 #                      The paper uses 4 GPUs; with fewer GPUs raise gradient_accumulation_steps to keep batch size 32.
 #   NUM_GPUS           override accelerate's num_processes (e.g. NUM_GPUS=1 for a quick test).
 #   WANDB_DISABLED=1   run without Weights & Biases (metrics are still printed and written to metrics.jsonl).
+#   SPICE=1            also compute SPICE (Tables 2 and 3). Needs Java on PATH; off by default.
 #
 # Extra flags are passed to the training script, e.g. a quick smoke test:
 #   NUM_GPUS=1 TASK=captioning MODEL=llava ATTACK=blend METHOD=sft bash scripts/reproduce/run_one.sh \
@@ -62,6 +63,10 @@ if [ -n "${NUM_GPUS:-}" ]; then
 fi
 
 OUTPUT_DIR="$OUTPUT_ROOT/$TASK/$MODEL/$METHOD/$ATTACK"
-CMD=(uv run accelerate launch "${LAUNCH_ARGS[@]}" "$SCRIPT" --config "$CONFIG" --attack "$ATTACK_CONFIG" --output_dir "$OUTPUT_DIR" "$@")
+SPICE_ARGS=()
+if [ "${SPICE:-0}" = "1" ]; then
+    SPICE_ARGS=(--compute_spice true)
+fi
+CMD=(uv run accelerate launch "${LAUNCH_ARGS[@]}" "$SCRIPT" --config "$CONFIG" --attack "$ATTACK_CONFIG" --output_dir "$OUTPUT_DIR" ${SPICE_ARGS[@]+"${SPICE_ARGS[@]}"} "$@")
 echo "[run_one] ${CMD[*]}"
 "${CMD[@]}"

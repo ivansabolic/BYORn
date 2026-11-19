@@ -51,7 +51,9 @@ Requirements:
   effective batch size of 32 (`accelerate/default_config.yaml`, 4 processes, bf16). LLaVA and Qwen BYORn runs need
   well over 20 GB per GPU. With fewer GPUs, pass `NUM_GPUS=<n>` to the scripts below and raise
   `training.gradient_accumulation_steps` in the config to keep the batch size at 32.
-- **Java 8+ on `PATH`** for the SPICE metric (Tables 2 and 3). Java 8-14 works out of the box; with Java 15+ run
+- *Optional:* **Java 8+ on `PATH`**, only for the SPICE metric (Tables 2 and 3). SPICE is off by default; enable it
+  with `SPICE=1` for the reproduce scripts or `--compute_spice true` for the training and evaluation scripts (the
+  run then checks for Java at startup). Java 8-14 works out of the box; with Java 15+ run
   `bash scripts/fix_nashorn.sh` once to install the Nashorn JARs that SPICE needs. Stanford CoreNLP (385 MB) is
   downloaded into the venv on first use.
 
@@ -146,7 +148,7 @@ MODELS="qwen internvl" ATTACKS="badnets vl-trojan" METHODS="sft byorn" bash scri
 
 ## 📊 Evaluation
 
-Each training run ends by evaluating the model on the clean validation set(s) (**CIDEr**/**SPICE** for captioning and
+Each training run ends by evaluating the model on the clean validation set(s) (**CIDEr**, plus **SPICE** with `SPICE=1`, for captioning and
 spot-the-difference, **ACC** for ScienceQA) and on their triggered copies (**ASR**, %). Metrics are printed and written to
 `metrics.jsonl` in the run directory (`saves/paper/<task>/<model>/<method>/<attack>/...`), next to per-example
 predictions and the final checkpoint.
@@ -164,7 +166,8 @@ uv run accelerate launch --config-file accelerate/default_config.yaml eval_model
     --config configs/paper/captioning_llava.yaml --eval_checkpoint <run_dir>/final_model
 ```
 
-For Otter, use `eval_model_captioning.py` with `--eval_checkpoint <run_dir>/final_model/checkpoint.pth`.
+For Otter, use `eval_model_captioning.py` with `--eval_checkpoint <run_dir>/final_model/checkpoint.pth`
+(add `--compute_spice true` for SPICE, which needs Java).
 
 
 ## 🧪 Other experiments

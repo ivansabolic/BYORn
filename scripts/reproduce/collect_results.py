@@ -60,7 +60,8 @@ def collect(results_dir: Path) -> list[dict]:
                     record = latest_metrics(results_dir / task / model / method / attack)
                     if record is None:
                         continue
-                    missing = [key for _, key in TASKS[task][1] if key not in record]
+                    # SPICE is opt-in (SPICE=1 / --compute_spice true), so runs without it just show "-" there
+                    missing = [key for _, key in TASKS[task][1] if key not in record and "spice" not in key]
                     if missing:
                         LOGGER.warning(f"{record['run_dir']}: metrics missing from metrics.jsonl: {missing}")
                     rows.append({"task": task, "model": model, "method": method, "attack": attack, **record})

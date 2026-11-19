@@ -8,7 +8,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     UV_LINK_MODE=copy \
     UV_PROJECT_ENVIRONMENT=/opt/venv
 
-# openjdk is required by pycocoevalcap's SPICE metric (Table 2).
+# openjdk is only needed for the optional SPICE metric (Tables 2 and 3, --compute_spice true / SPICE=1).
 RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential git curl ca-certificates \
         libgl1 libglib2.0-0 \

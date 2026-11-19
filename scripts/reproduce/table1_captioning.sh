@@ -1,7 +1,7 @@
 #!/bin/bash
 # Tables 1 and 2 (and appendix Tables 11-13, captioning columns): image captioning.
 # LLaVA-1.5-7B and Otter-MPT1B are trained on LADD; Qwen3-VL-8B and InternVL3.5-4B on Flickr30k.
-# Every run is evaluated on Flickr30k and COCO: CIDEr (Table 1), SPICE (Table 2) and ASR.
+# Every run is evaluated on Flickr30k and COCO: CIDEr (Table 1) and ASR; with SPICE=1 also SPICE (Table 2, needs Java).
 # 4 models x 4 attacks x 3 methods = 48 training runs, executed one after another.
 #
 # Usage (from the repository root):

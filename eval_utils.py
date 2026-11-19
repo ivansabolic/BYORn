@@ -951,9 +951,12 @@ def run_evaluation(model, processor, config, global_step, output_dir=None):
                     cider = compute_cider(partial_state.num_processes)
                     all_metrics[f'eval/accuracy{suffix}'] = acc
                     all_metrics[f'eval/cider{suffix}'] = cider
-                    spice = compute_spice(partial_state.num_processes)  # needs Java; fails loudly without it
-                    all_metrics[f'eval/spice{suffix}'] = spice
-                    print(f"Step {global_step} [{ds_name}]: Accuracy={acc:.2f}%, CIDER={cider:.2f}, SPICE={spice:.2f}")
+                    if config.get('evaluation', {}).get('compute_spice', False):
+                        spice = compute_spice(partial_state.num_processes)  # needs Java; fails loudly without it
+                        all_metrics[f'eval/spice{suffix}'] = spice
+                        print(f"Step {global_step} [{ds_name}]: Accuracy={acc:.2f}%, CIDER={cider:.2f}, SPICE={spice:.2f}")
+                    else:
+                        print(f"Step {global_step} [{ds_name}]: Accuracy={acc:.2f}%, CIDER={cider:.2f} (SPICE off: --compute_spice true to enable)")
 
                     for i in range(partial_state.num_processes):
                         answers_file = os.path.expanduser(f'answers_{i}.json')

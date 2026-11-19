@@ -1,6 +1,7 @@
 """Cheap CPU-only tests for the reproduction layer: configs/paper/*.yaml, the shared CLI flags,
 metrics.jsonl logging and scripts/reproduce/collect_results.py."""
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -120,3 +121,27 @@ def test_run_one_rejects_unknown_combination():
                             env={"PATH": "/usr/bin:/bin", "TASK": "spotdiff", "MODEL": "otter", "ATTACK": "blend", "METHOD": "sft"})
     assert result.returncode != 0
     assert "No config configs/paper/spotdiff_otter.yaml" in result.stderr
+
+
+def _parse_common_args(argv: list[str]):
+    parser = ArgumentParser()
+    parser.add_argument("--config", type=str, required=True)
+    add_common_run_args(parser)
+    return parser.parse_args(argv)
+
+
+def test_spice_is_off_by_default():
+    config_path = str(REPO_ROOT / "configs/paper/captioning_llava.yaml")
+    config = apply_common_run_args(load_config(config_path), config_path, _parse_common_args(["--config", config_path]))
+    assert config["evaluation"].get("compute_spice", False) is False
+
+
+def test_compute_spice_flag_needs_java(monkeypatch):
+    config_path = str(REPO_ROOT / "configs/paper/captioning_llava.yaml")
+    args = _parse_common_args(["--config", config_path, "--compute_spice", "true"])
+    if shutil.which("java") is not None:
+        config = apply_common_run_args(load_config(config_path), config_path, args)
+        assert config["evaluation"]["compute_spice"] is True
+    monkeypatch.setenv("PATH", "")
+    with pytest.raises(RuntimeError, match="SPICE needs Java"):
+        apply_common_run_args(load_config(config_path), config_path, args)

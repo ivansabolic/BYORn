@@ -69,13 +69,17 @@ import utils
 
 print("project scripts import ok")
 
-# pycocoevalcap scorers (SPICE requires java)
+# pycocoevalcap scorers (SPICE requires java, which is optional)
 from pycocoevalcap.cider.cider import Cider
 from pycocoevalcap.spice.spice import Spice
 
-print(f"java on PATH: {shutil.which('java')}")
-java_version = subprocess.run(["java", "-version"], capture_output=True, text=True)
-print(java_version.stderr.strip().splitlines()[0])
+java_path = shutil.which("java")
+print(f"{java_path=}")
+if java_path is None:
+    print("WARNING: no java on PATH: SPICE (--compute_spice true / SPICE=1) is unavailable; everything else works")
+else:
+    java_version = subprocess.run(["java", "-version"], capture_output=True, text=True)
+    print(java_version.stderr.strip().splitlines()[0])
 cider_score, _ = Cider().compute_score({0: ["a dog runs on the grass"]}, {0: ["a dog running on grass"]})
 print(f"{cider_score=:.4f}")
 print("ALL CHECKS PASSED")
